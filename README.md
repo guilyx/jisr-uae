@@ -40,6 +40,6 @@ Add the official dates to `js/confirmed.js`. They replace the calculated ones an
 
 ## Brand
 
-- Colours: red `#c8102e`, green `#00733b`, black `#111111`, white.
+- Colours: the UAE flag, softened. Red `#c4273b` for holidays and the bridge, green `#1f7a54` for leave, on white with a pale desert sky. Dark mode has its own set. All of them are variables at the top of `style.css`.
 - Type: Alexandria, which covers Latin and Arabic. It is hosted in `fonts/` under the SIL Open Font License.
 - Mark: a bridge arch, after Sheikh Zayed Bridge in Abu Dhabi.

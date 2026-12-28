@@ -1,4 +1,4 @@
-import { planningYear, todayInUAE, toDay, weekday } from './holidays.js';
+import { planningYear, todayInUAE, toDate, toDay, weekday } from './holidays.js';
 import { plan, STYLES, WEEKENDS } from './planner.js';
 import { breakName, dayName, fullDay, isExpected, leaveText, monthName, planText, plural, range, toICS } from './format.js';
 
@@ -39,7 +39,7 @@ const dayClass = ({ type, holiday }) =>
   type === 'holiday' ? `holiday${holiday.status === 'expected' ? ' expected' : ''}` : type === 'weekend' ? 'weekend in' : 'leave';
 
 function card(b, best) {
-  const strip = b.days.map((d) => `<i class="${dayClass(d)}">${dayName(d.day)[0]}</i>`).join('');
+  const strip = b.days.map((d) => `<i class="${dayClass(d)}"><small>${dayName(d.day)[0]}</small>${toDate(d.day).getUTCDate()}</i>`).join('');
   const cost = b.leave.length ? `for ${plural(b.leave.length, 'leave day')}` : 'for free';
   return `<li>
     <div class="top"><div><h3>${breakName(b, current.year)}</h3><p class="when">${range(b.start, b.end)}</p></div>${b === best ? '<span class="tag">Best value</span>' : ''}</div>
@@ -72,7 +72,7 @@ function month(year, m, inBreak) {
   while (cells.length % 7) cells.push('<td></td>');
   const rows = [];
   for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
-  const heads = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<th scope="col" abbr="${d}">${d[0]}</th>`).join('');
+  const heads = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<th scope="col" abbr="${d}">${d.slice(0, 2)}</th>`).join('');
   return `<table><caption>${monthName(first)}</caption><thead><tr>${heads}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
@@ -80,7 +80,7 @@ function listItem(h) {
   const status = h.days.at(-1) < today ? 'Passed'
     : h.source ? `<a href="${h.source}">Confirmed</a>`
     : h.status === 'expected' ? 'Expected' : 'Set by law';
-  return `<li><span class="date">${range(h.days[0], h.days.at(-1))}</span><span class="name">${h.name}</span><span class="status">${status}</span></li>`;
+  return `<li><span class="date">${range(h.days[0], h.days.at(-1))}</span><span class="name">${h.name}</span><span class="status${status === 'Expected' ? ' expected' : ''}">${status}</span></li>`;
 }
 
 function render() {
@@ -94,11 +94,11 @@ function render() {
   $('more').disabled = leave === 30;
   for (const input of document.querySelectorAll('.seg input')) input.checked = String(state[input.name]) === input.value;
 
-  $('headline').innerHTML = !total ? 'Nothing left to bridge.'
-    : used ? `<span>Take ${used}&nbsp;${used === 1 ? 'day' : 'days'}.</span> <span>Get ${total}&nbsp;off.</span>`
-    : `<span>Take none.</span> <span>Get ${total}&nbsp;off.</span>`;
+  $('headline').textContent = !total ? 'No breaks left to plan.'
+    : used ? `${plural(used, 'leave day')} ${used === 1 ? 'becomes' : 'become'} ${total} days off.`
+    : `${total} days off, no leave needed.`;
   $('lead').textContent = total
-    ? `That's ${plural(breaks.length, 'break')} in the UAE in ${year}, counting weekends and public holidays. The trick is where you put your leave.`
+    ? `That's ${plural(breaks.length, 'break')} in the UAE in ${year}, counting weekends and public holidays. You just need to pick the right dates.`
     : `There are no more breaks to plan in ${year} with these choices. Try another year.`;
 
   $('breaks-title').textContent = `Your ${breaks.length === 1 ? 'break' : `${breaks.length} breaks`} in ${year}`;
