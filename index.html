@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jisr: UAE holiday planner</title>
+<meta name="description" content="See how to turn a few leave days into long breaks around UAE public holidays. Updates itself every year.">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top" id="top">
+      <svg viewBox="0 0 48 34" aria-hidden="true"><path d="M0 28C6-9 42-9 48 28H40C35 4 13 4 8 28Z"/><rect y="28" width="48" height="6"/></svg>
+      Jisr <span lang="ar" dir="rtl">جسر</span>
+    </a>
+    <div class="links"><a href="#breaks">Breaks</a><a href="#calendar">Calendar</a><a href="#holidays">Holidays</a></div>
+  </nav>
+
+  <div class="wrap pitch">
+    <div>
+      <h1 id="headline" aria-live="polite">Fewer leave days. Longer breaks.</h1>
+      <p class="lead" id="lead">Jisr means bridge. Put leave next to UAE public holidays and turn it into a proper break.</p>
+      <a class="button" href="#breaks">See the dates</a>
+    </div>
+
+    <form id="controls" class="panel">
+      <fieldset class="seg">
+        <legend>Year</legend>
+        <div id="years"></div>
+      </fieldset>
+      <div class="field">
+        <label for="budget">Leave days to spend</label>
+        <div class="slider">
+          <button type="button" id="less" aria-label="One day less">&minus;</button>
+          <input type="range" id="budget" min="0" max="30" value="10">
+          <button type="button" id="more" aria-label="One day more">+</button>
+          <output id="budget-out" for="budget">10</output>
+        </div>
+      </div>
+      <fieldset class="seg">
+        <legend>Longest break</legend>
+        <div>
+          <label><input type="radio" name="style" id="style-short" value="short"><span>6 days</span></label>
+          <label><input type="radio" name="style" id="style-week" value="week" checked><span>9 days</span></label>
+          <label><input type="radio" name="style" id="style-big" value="big"><span>16 days</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Your weekend</legend>
+        <div>
+          <label><input type="radio" name="weekend" id="weekend-sat-sun" value="sat-sun" checked><span>Sat, Sun</span></label>
+          <label><input type="radio" name="weekend" id="weekend-fri-sun" value="fri-sun"><span>Fri to Sun</span></label>
+          <label><input type="radio" name="weekend" id="weekend-sun" value="sun"><span>Sun only</span></label>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+
+  <svg class="scene" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd9c2"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs>
+      <circle cx="800" cy="270" r="190" fill="url(#sun)"/>
+      <path d="M0 372C180 320 330 340 520 376S900 330 1090 352 1330 330 1440 350V520H0Z" fill="#9c0b22"/>
+      <path d="M144 333V345M168 309V345M192 288V345M216 270V345M240 257V345M264 246V345M288 239V345M312 236V345M336 235V345M360 239V345M384 245V345M408 256V345M432 269V345M456 286V345M480 307V345M504 331V345M524 310V345M548 275V345M572 243V345M596 215V345M620 189V345M644 167V345M668 148V345M692 132V345M716 119V345M740 110V345M764 104V345M788 100V345M812 100V345M836 104V345M860 110V345M884 119V345M908 132V345M932 148V345M956 167V345M980 189V345M1004 215V345M1028 243V345M1052 275V345M1076 310V345M1094 330V345M1118 306V345M1142 287V345M1166 272V345M1190 262V345M1214 257V345M1238 256V345M1262 260V345M1286 269V345M1310 282V345M1334 299V345M1358 321V345" stroke="#fff" stroke-width="2" opacity=".75"/>
+      <g fill="#fff"><path d="M90 400Q325 30 560 400H534Q325 70 116 400Z"/><path d="M470 400Q800 -260 1130 400H1091Q800 -200 509 400Z"/><path d="M1040 400Q1230 80 1420 400H1399Q1230 112 1061 400Z"/><rect y="345" width="1440" height="11"/></g>
+      <path d="M0 420C220 372 400 392 640 424S1120 446 1440 384V520H0Z" fill="#00733b"/>
+      <path d="M640 424C850 452 1120 446 1440 384V520H860C800 480 730 440 640 424Z" fill="#005a2d"/>
+      <path d="M0 482C240 436 470 452 700 482S1180 512 1440 462V520H0Z" fill="#111"/>
+    </svg>
+</header>
+
+<main>
+  <section class="wrap" id="breaks">
+    <div class="head">
+      <div>
+        <h2 id="breaks-title">Your breaks</h2>
+        <p id="breaks-note"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="button red" id="ics">Add to my calendar</button>
+        <button type="button" class="button line" id="copy">Copy my plan</button>
+      </div>
+    </div>
+    <ul class="cards" id="cards"></ul>
+  </section>
+
+  <section class="wrap" id="calendar">
+    <h2 id="calendar-title">The whole year</h2>
+    <ul class="legend">
+      <li><i class="leave"></i>Take leave</li>
+      <li><i class="holiday"></i>Public holiday</li>
+      <li><i class="holiday expected"></i>Expected holiday</li>
+      <li><i class="weekend in"></i>Weekend in a break</li>
+    </ul>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section class="green" id="holidays">
+    <div class="wrap">
+      <h2 id="holidays-title">Public holidays</h2>
+      <p>Islamic holidays follow the moon, so expected dates can move by a day. Wait for the official announcement before you book anything you can't change.</p>
+      <ol id="list"></ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="reset"></p>
+    <p>Holidays follow <a href="https://uaelegislation.gov.ae/en/legislations/2595">Cabinet Resolution No. 27 of 2024</a>. The Cabinet can move some holidays to the start or end of a week. Your employer has the final say on your leave. Jisr is not a government service.</p>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+<noscript><p class="wrap">Jisr needs JavaScript to work out your plan.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
